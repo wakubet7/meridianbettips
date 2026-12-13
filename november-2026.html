@@ -124,6 +124,21 @@
     @media (max-width: 640px) {
       .hide-mobile { display: none; }
     }
+
+    /* Matokeo: kwenye simu kila mstari unakuwa kadi, hakuna kuswipe */
+    @media (max-width: 640px) {
+      .rtable, .rtable tbody { display: block; width: 100%; }
+      .rtable thead { display: none; }
+      .rtable tbody tr { display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "date badge" "match match" "pred score"; column-gap: .75rem; row-gap: .25rem; padding: .75rem 1rem; }
+      .rtable tbody td { display: block; padding: 0 !important; white-space: normal; min-width: 0; }
+      .rtable tbody td:nth-child(1) { grid-area: date; font-size: .75rem; color: #9ca3af; align-self: center; }
+      .rtable tbody td:nth-child(2) { grid-area: match; font-size: .95rem; color: #fff; }
+      .rtable tbody td:nth-child(3) { grid-area: pred; font-size: .8rem; }
+      .rtable tbody td:nth-child(3)::before { content: "Utabiri: "; color: #6b7280; }
+      .rtable tbody td:nth-child(4) { grid-area: score; text-align: right; font-size: .85rem; white-space: nowrap; }
+      .rtable tbody td:nth-child(4)::before { content: "Matokeo: "; color: #6b7280; font-weight: 400; }
+      .rtable tbody td:nth-child(5) { grid-area: badge; text-align: right; }
+    }
   </style>
 </head>
 <body>
@@ -264,7 +279,7 @@
 
     <!-- Scrollable table -->
     <div class="table-scroll">
-      <table class="w-full text-sm font-body">
+      <table class="rtable w-full text-sm font-body">
         <thead class="sticky top-0 z-10" style="background:#111;">
           <tr class="text-gray-300 text-xs font-head tracking-widest uppercase">
             <th class="px-4 py-3 text-left">Tarehe</th>
