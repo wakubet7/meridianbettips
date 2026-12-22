@@ -214,20 +214,24 @@
       submitBtn.disabled = true;
 
       try {
-        const formData = new FormData();
-        formData.append('name', name);
-        formData.append('email', email);
-        formData.append('subject', subject);
-        formData.append('message', message);
-
-        const res = await fetch('send.php', {
+        const res = await fetch('https://formsubmit.co/ajax/info@meridianbettips.com', {
           method: 'POST',
-          body: formData
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            name: name,
+            email: email,
+            _replyto: email,
+            _subject: 'Meridianbettips: ' + subject,
+            subject: subject,
+            message: message,
+            _template: 'table',
+            _captcha: 'false'
+          })
         });
 
         const data = await res.json();
 
-        if (data.status === 'success') {
+        if (data.success === 'true' || data.success === true) {
           form.classList.add('hidden');
           successMsg.classList.remove('hidden');
         } else {
