@@ -1,7 +1,7 @@
 <?php
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-    $to      = "admin@meridianbettips.com";
+    $to      = "info@meridianbettips.com";
     $name    = htmlspecialchars(strip_tags($_POST["name"]));
     $email   = htmlspecialchars(strip_tags($_POST["email"]));
     $subject = htmlspecialchars(strip_tags($_POST["subject"]));
@@ -15,7 +15,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $body .= "Ujumbe:\n" . $message;
 
     // Use admin email as sender — avoids spam filters
-    $headers  = "From: admin@meridianbettips.com\r\n";
+    $headers  = "From: info@meridianbettips.com\r\n";
     $headers .= "Reply-To: " . $email . "\r\n";
     $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
     $headers .= "MIME-Version: 1.0\r\n";
