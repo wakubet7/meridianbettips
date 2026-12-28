@@ -6,6 +6,7 @@
    Baada ya 4 Jan 2027 hakuna kinachoonekana.
    (Kwa majaribio tu: ongeza ?festive=xmas, ?festive=newyear au ?festive=fireworks kwenye URL)
    • Kuanzia 1 Jan 2027 00:00 EAT: ujumbe wa Heri ya Mwaka Mpya + fataki
+     (sekunde 30 mfululizo, kisha mara moja moja kwa sekunde 3-4 kila baada ya sek 20-40)
    ========================================================== */
 (function () {
   var XMAS_START = Date.UTC(2026, 10, 30, 21, 0, 0); // 1 Des 2026 00:00 EAT
@@ -164,7 +165,7 @@
         var hues = [45, 0, 200, 140, 280, 20];
         var rockets = [], sparks = [];
         var mobile = W < 640, maxSparks = mobile ? 260 : 520;
-        var startT = performance.now(), last = startT, nextLaunch = 0;
+        var startT = performance.now(), last = startT, nextLaunch = 0, showStart = 0, showEnd = 0, nextShow = 0;
         function launch() {
           rockets.push({ x: W * (0.15 + Math.random() * 0.7), y: H, vx: (Math.random() - 0.5) * 1.2,
             vy: -(H * 0.011 + Math.random() * H * 0.004), ty: H * (0.12 + Math.random() * 0.3), h: hues[(Math.random() * hues.length) | 0] });
@@ -179,9 +180,16 @@
         function frame(t) {
           var dt = Math.min((t - last) / 16.7, 3); last = t;
           if (!document.hidden) {
-            // Dakika ya kwanza baada ya kuingia: fataki nyingi zaidi
-            var gap = (t - startT < 60000) ? 350 : 1100;
-            if (t > nextLaunch) { launch(); if (Math.random() < 0.4) launch(); nextLaunch = t + gap + Math.random() * gap; }
+            // Sekunde 30 za kwanza: fataki mfululizo.
+            // Baada ya hapo: mara moja moja, kipindi kifupi cha sekunde 3-4.
+            var active = (t - startT < 30000) || (t >= showStart && t < showEnd);
+            if (!active && t >= showEnd && t - startT >= 30000 && nextShow === 0) {
+              nextShow = t + 20000 + Math.random() * 20000;
+            }
+            if (nextShow && t >= nextShow) {
+              showStart = t; showEnd = t + 3000 + Math.random() * 1000; nextShow = 0; active = true;
+            }
+            if (active && t > nextLaunch) { launch(); if (Math.random() < 0.4) launch(); nextLaunch = t + 300 + Math.random() * 350; }
           }
           ctx.globalCompositeOperation = 'destination-out';
           ctx.fillStyle = 'rgba(0,0,0,' + (0.22 * dt) + ')';
