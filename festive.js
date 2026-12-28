@@ -4,7 +4,8 @@
    • Krismasi:   1 Des 2026 00:00 → 27 Des 2026 00:00
    • Mwaka Mpya: 27 Des 2026 00:00 → 4 Jan 2027 00:00
    Baada ya 4 Jan 2027 hakuna kinachoonekana.
-   (Kwa majaribio tu: ongeza ?festive=xmas au ?festive=newyear kwenye URL)
+   (Kwa majaribio tu: ongeza ?festive=xmas, ?festive=newyear au ?festive=fireworks kwenye URL)
+   • Kuanzia 1 Jan 2027 00:00 EAT: ujumbe wa Heri ya Mwaka Mpya + fataki
    ========================================================== */
 (function () {
   var XMAS_START = Date.UTC(2026, 10, 30, 21, 0, 0); // 1 Des 2026 00:00 EAT
@@ -13,11 +14,14 @@
   var NY_END     = Date.UTC(2027, 0, 3, 21, 0, 0);   // 4 Jan 2027 00:00 EAT
   var SIGNUP = 'https://a.meridianbet.co.tz/c/MwDx0D';
 
+  var offset = 0; // kwa majaribio ya ?festive=fireworks tu
+  function nowMs() { return Date.now() + offset; }
   var now = Date.now();
   var mode = null;
   try {
     var q = new URLSearchParams(location.search).get('festive');
     if (q === 'xmas' || q === 'newyear') mode = q;
+    if (q === 'fireworks') { mode = 'newyear'; offset = Math.max(0, NY_MIDNIGHT - now + 1000); }
   } catch (e) {}
   if (!mode) {
     if (now >= XMAS_START && now < NY_START) mode = 'xmas';
@@ -99,12 +103,12 @@
       if (mode === 'newyear') {
         var t = document.getElementById('fx-ny-text');
         var tick = function () {
-          var left = NY_MIDNIGHT - Date.now();
+          var left = NY_MIDNIGHT - nowMs();
           if (left > 0) {
             var s = Math.floor(left / 1000), d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
             t.innerHTML = '\uD83C\uDF86 <b>MWAKA MPYA 2027 UNAKUJA!</b> Zimebaki <span class="fx-count">' + d + 'd ' + pad(hh) + ':' + pad(mm) + ':' + pad(ss) + '</span> \u2014 Promo Code <span class="fx-code">1029</span>';
           } else {
-            t.innerHTML = '\uD83C\uDF89 <b>HERI YA MWAKA MPYA 2027!</b> Anza mwaka kwa ushindi \u2014 Promo Code <span class="fx-code">1029</span> \uD83E\uDD42';
+            t.innerHTML = '\uD83C\uDF86 <b>HERI YA MWAKA MPYA 2027!</b> \uD83C\uDF89 Asante kwa kuwa nasi 2026 \u2014 anza mwaka kwa ushindi na Promo Code <span class="fx-code">1029</span> \uD83E\uDD42';
           }
         };
         tick();
@@ -143,5 +147,73 @@
       layer.appendChild(p);
     }
     document.body.appendChild(layer);
+
+    // FATAKI — zinaanza zenyewe saa 6 usiku 1 Jan 2027 (EAT) hadi mapambo yaishe
+    if (mode === 'newyear') {
+      var fwStarted = false;
+      var startFireworks = function () {
+        if (fwStarted) return; fwStarted = true;
+        var cv = document.createElement('canvas');
+        cv.className = 'fx-layer'; cv.style.opacity = '0.85';
+        cv.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(cv);
+        var ctx = cv.getContext('2d');
+        var W, H, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        function size() { W = window.innerWidth; H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+        size(); window.addEventListener('resize', size);
+        var hues = [45, 0, 200, 140, 280, 20];
+        var rockets = [], sparks = [];
+        var mobile = W < 640, maxSparks = mobile ? 260 : 520;
+        var startT = performance.now(), last = startT, nextLaunch = 0;
+        function launch() {
+          rockets.push({ x: W * (0.15 + Math.random() * 0.7), y: H, vx: (Math.random() - 0.5) * 1.2,
+            vy: -(H * 0.011 + Math.random() * H * 0.004), ty: H * (0.12 + Math.random() * 0.3), h: hues[(Math.random() * hues.length) | 0] });
+        }
+        function burst(r) {
+          var n = mobile ? 40 : 70;
+          for (var i = 0; i < n && sparks.length < maxSparks; i++) {
+            var a = Math.PI * 2 * i / n, sp = 1.5 + Math.random() * 3.2;
+            sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, h: r.h + (Math.random() * 30 - 15) });
+          }
+        }
+        function frame(t) {
+          var dt = Math.min((t - last) / 16.7, 3); last = t;
+          if (!document.hidden) {
+            // Dakika ya kwanza baada ya kuingia: fataki nyingi zaidi
+            var gap = (t - startT < 60000) ? 350 : 1100;
+            if (t > nextLaunch) { launch(); if (Math.random() < 0.4) launch(); nextLaunch = t + gap + Math.random() * gap; }
+          }
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.fillStyle = 'rgba(0,0,0,' + (0.22 * dt) + ')';
+          ctx.fillRect(0, 0, W, H);
+          ctx.globalCompositeOperation = 'lighter';
+          for (var i = rockets.length - 1; i >= 0; i--) {
+            var r = rockets[i];
+            r.x += r.vx * dt; r.y += r.vy * dt; r.vy += 0.06 * dt;
+            ctx.fillStyle = 'hsl(' + r.h + ',100%,75%)';
+            ctx.fillRect(r.x - 1.5, r.y - 1.5, 3, 3);
+            if (r.y <= r.ty || r.vy >= 0) { burst(r); rockets.splice(i, 1); }
+          }
+          for (var j = sparks.length - 1; j >= 0; j--) {
+            var p = sparks[j];
+            p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.045 * dt; p.vx *= Math.pow(0.985, dt); p.vy *= Math.pow(0.985, dt);
+            p.life -= 0.012 * dt;
+            if (p.life <= 0) { sparks.splice(j, 1); continue; }
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = 'hsl(' + p.h + ',100%,' + (55 + p.life * 25) + '%)';
+            ctx.beginPath(); ctx.arc(p.x, p.y, 1.6 + p.life, 0, 6.283); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      };
+      if (nowMs() >= NY_MIDNIGHT) startFireworks();
+      else {
+        var fwWait = setInterval(function () {
+          if (nowMs() >= NY_MIDNIGHT) { clearInterval(fwWait); startFireworks(); }
+        }, 1000);
+      }
+    }
   });
 })();
